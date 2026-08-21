@@ -109,11 +109,16 @@
                             </div>
                             <div class="pt-2 border-t border-gray-100">
                                 <p class="text-xs font-medium text-gray-500 uppercase">Target Lokasi Sekolah</p>
-                                <p id="viewTargetCoords" class="text-xs font-mono text-gray-700">-7.6713, 109.7628 (Radius: 100m)</p>
+                                <p id="viewTargetCoords" class="text-xs font-mono text-gray-700">-7.656541698399906, 109.74066738161216 (Radius: 100m)</p>
                             </div>
-                            <button id="editProfilButton" class="w-full bg-gray-200 text-gray-700 py-2 rounded-lg font-semibold hover:bg-gray-300 transition shadow-sm mt-2">
-                                Edit Profil / Lokasi Target
-                            </button>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+                                <button id="editProfilButton" class="w-full bg-gray-200 text-gray-700 py-2 rounded-lg font-semibold hover:bg-gray-300 transition shadow-sm text-xs">
+                                    Edit Profil Guru
+                                </button>
+                                <button id="openAdminModalBtn" class="w-full bg-indigo-100 text-indigo-700 border border-indigo-300 py-2 rounded-lg font-semibold hover:bg-indigo-200 transition shadow-sm text-xs flex items-center justify-center gap-1">
+                                    <ion-icon name="lock-closed-outline"></ion-icon> Kelola Titik Target (Admin)
+                                </button>
+                            </div>
                         </div>
                         
                         <div id="profileEditForm" class="space-y-4">
@@ -125,36 +130,9 @@
                                 <label for="profileJabatan" class="block text-sm font-medium text-gray-700">Jabatan</label>
                                 <input type="text" id="profileJabatan" placeholder="Contoh: Guru Kelas 2 A" class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
                             </div>
-                            
-                            <!-- Pengaturan Koordinat Sekolah -->
-                            <div class="pt-3 border-t border-gray-200 space-y-3">
-                                <span class="text-xs font-bold text-gray-600 block uppercase">Pengaturan Titik Sekolah (Maks Radius)</span>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label for="targetLat" class="block text-xs font-medium text-gray-600">Latitude Target</label>
-                                        <input type="number" step="any" id="targetLat" value="-7.67130" class="mt-1 w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                    </div>
-                                    <div>
-                                        <label for="targetLng" class="block text-xs font-medium text-gray-600">Longitude Target</label>
-                                        <input type="number" step="any" id="targetLng" value="109.76280" class="mt-1 w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                    </div>
-                                </div>
-                                <div>
-                                    <label for="targetRadius" class="block text-xs font-medium text-gray-600">Radius Jangkauan Maksimal (Meter)</label>
-                                    <input type="number" id="targetRadius" value="100" class="mt-1 w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                </div>
-
-                                <!-- Opsi Bypass GPS jika Browser Memblokir -->
-                                <div class="flex items-center space-x-2 pt-2 border-t border-gray-100">
-                                    <input type="checkbox" id="bypassGpsCheck" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
-                                    <label for="bypassGpsCheck" class="text-xs font-semibold text-red-600 cursor-pointer">
-                                        Matikan Cek GPS (Abaikan Verifikasi Lokasi / Mode Uji Coba)
-                                    </label>
-                                </div>
-                            </div>
 
                             <button id="simpanProfilButton" class="w-full bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition shadow-md">
-                                Simpan Profil & Titik Lokasi
+                                Simpan Profil Guru
                             </button>
                             <p id="profilError" class="text-green-600 text-sm text-center font-medium"></p>
                         </div>
@@ -297,6 +275,69 @@
         </div>
     </div>
 
+    <!-- Modal Pengaturan Titik Lokasi Target (Khusus Admin) -->
+    <div id="adminModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4 z-50">
+        <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full text-left space-y-4">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="text-base font-bold text-gray-800 flex items-center gap-1.5">
+                    <ion-icon name="shield-checkmark-outline" class="text-indigo-600 text-xl"></ion-icon>
+                    Pengaturan Titik Target (Admin)
+                </h3>
+                <button id="closeAdminModalBtn" class="text-gray-400 hover:text-gray-600">
+                    <ion-icon name="close-outline" class="text-2xl"></ion-icon>
+                </button>
+            </div>
+
+            <!-- PIN Verification View -->
+            <div id="adminPinSection" class="space-y-3">
+                <p class="text-xs text-gray-600">Masukkan PIN Admin untuk mengubah titik lokasi target absensi sekolah.</p>
+                <div>
+                    <label for="adminPinInput" class="block text-xs font-semibold text-gray-700 mb-1">PIN Admin (Default: 1234)</label>
+                    <input type="password" id="adminPinInput" placeholder="Masukkan 4 digit PIN" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <button id="verifyAdminPinBtn" class="w-full bg-indigo-600 text-white py-2 rounded-lg text-xs font-semibold hover:bg-indigo-700 transition shadow">
+                    Verifikasi PIN
+                </button>
+                <p id="adminPinError" class="text-red-600 text-xs text-center font-medium"></p>
+            </div>
+
+            <!-- Admin Settings Form (Hidden until PIN verified) -->
+            <div id="adminLocationForm" class="hidden space-y-3">
+                <div class="p-2 bg-indigo-50 text-indigo-800 text-xs rounded border border-indigo-200 font-medium">
+                    PIN Terverifikasi. Silakan atur titik lokasi sekolah:
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="targetLat" class="block text-xs font-medium text-gray-600">Latitude Target</label>
+                        <input type="number" step="any" id="targetLat" value="-7.656541698399906" class="mt-1 w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="targetLng" class="block text-xs font-medium text-gray-600">Longitude Target</label>
+                        <input type="number" step="any" id="targetLng" value="109.74066738161216" class="mt-1 w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div>
+                    <label for="targetRadius" class="block text-xs font-medium text-gray-600">Radius Jangkauan Maksimal (Meter)</label>
+                    <input type="number" id="targetRadius" value="100" class="mt-1 w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex items-center space-x-2 pt-1">
+                    <input type="checkbox" id="bypassGpsCheck" class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500">
+                    <label for="bypassGpsCheck" class="text-xs font-semibold text-red-600 cursor-pointer">
+                        Matikan Cek GPS (Mode Uji Coba)
+                    </label>
+                </div>
+                <div class="pt-2 border-t border-gray-100">
+                    <label for="newAdminPinInput" class="block text-xs font-medium text-gray-600">Ubah PIN Admin (Opsional)</label>
+                    <input type="password" id="newAdminPinInput" placeholder="PIN Baru (Kosongkan jika tak diubah)" class="mt-1 w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <button id="simpanAdminLocationBtn" class="w-full bg-green-600 text-white py-2 rounded-lg text-xs font-semibold hover:bg-green-700 transition shadow">
+                    Simpan Titik Target Sekolah
+                </button>
+                <p id="adminFormMsg" class="text-xs text-center font-medium"></p>
+            </div>
+        </div>
+    </div>
+
     <!-- 5. Indikator Loading -->
     <div id="loadingIndicator" class="hidden fixed inset-0 bg-white bg-opacity-80 flex justify-center items-center z-50">
         <div class="relative flex items-center justify-center">
@@ -348,13 +389,15 @@
         let profileDocRef = null;
         let allAbsensiRecords = [];
 
+        // Updated default coordinates
         let userProfile = { 
             nama: "", 
             jabatan: "", 
-            targetLat: -7.67130, 
-            targetLng: 109.76280, 
+            targetLat: -7.656541698399906, 
+            targetLng: 109.74066738161216, 
             targetRadius: 100,
-            bypassGps: false
+            bypassGps: false,
+            adminPin: "1234"
         };
 
         // State Geofencing Map
@@ -422,6 +465,19 @@
         const loginPasswordInput = document.getElementById('loginPassword');
         const eyeIcon = document.getElementById('eyeIcon');
 
+        // DOM Elements Admin Modal
+        const adminModal = document.getElementById('adminModal');
+        const openAdminModalBtn = document.getElementById('openAdminModalBtn');
+        const closeAdminModalBtn = document.getElementById('closeAdminModalBtn');
+        const adminPinSection = document.getElementById('adminPinSection');
+        const adminLocationForm = document.getElementById('adminLocationForm');
+        const adminPinInput = document.getElementById('adminPinInput');
+        const verifyAdminPinBtn = document.getElementById('verifyAdminPinBtn');
+        const adminPinError = document.getElementById('adminPinError');
+        const simpanAdminLocationBtn = document.getElementById('simpanAdminLocationBtn');
+        const adminFormMsg = document.getElementById('adminFormMsg');
+        const newAdminPinInput = document.getElementById('newAdminPinInput');
+
         togglePasswordBtn?.addEventListener('click', () => {
             const isPassword = loginPasswordInput.type === 'password';
             loginPasswordInput.type = isPassword ? 'text' : 'password';
@@ -429,7 +485,7 @@
         });
 
         closeGpsHelpBtn?.addEventListener('click', () => {
-            gpsHelpModal.classList.add('hidden');
+            gpsHelpModal?.classList.add('hidden');
         });
 
         function showLoading(show) {
@@ -545,7 +601,7 @@
                 profileView?.classList.add('hidden');
                 profileEditForm?.classList.remove('hidden');
                 if (profilError) {
-                    profilError.textContent = ""; 
+                    profilError.textContent = "";
                     profilError.className = "text-green-600 text-sm text-center font-medium";
                 }
             } else {
@@ -555,8 +611,8 @@
         }
 
         function initMap() {
-            const tLat = Number(userProfile.targetLat) || -7.67130;
-            const tLng = Number(userProfile.targetLng) || 109.76280;
+            const tLat = Number(userProfile.targetLat) || -7.656541698399906;
+            const tLng = Number(userProfile.targetLng) || 109.74066738161216;
             const tRadius = Number(userProfile.targetRadius) || 100;
 
             if (!leafletMap) {
@@ -621,8 +677,8 @@
                 const uLng = position.coords.longitude;
                 currentUserCoords = { lat: uLat, lng: uLng };
 
-                const tLat = Number(userProfile.targetLat) || -7.67130;
-                const tLng = Number(userProfile.targetLng) || 109.76280;
+                const tLat = Number(userProfile.targetLat) || -7.656541698399906;
+                const tLng = Number(userProfile.targetLng) || 109.74066738161216;
                 const tRadius = Number(userProfile.targetRadius) || 100;
 
                 const distance = calculateDistanceMeters(uLat, uLng, tLat, tLng);
@@ -674,12 +730,7 @@
                 if (error.code === error.PERMISSION_DENIED) {
                     if (isInsideIframe) {
                         msg = `<b>Akses GPS Dibatasi oleh Google Sites (Iframe).</b><br>
-                        Google Sites memblokir sensor lokasi pada kode HTML sematan.<br>
-                        <div class="mt-2.5 flex flex-col gap-1.5">
-                            <button id="quickBypassGpsBtn" class="bg-blue-600 text-white px-3 py-2 rounded-lg text-xs font-semibold hover:bg-blue-700 shadow flex items-center justify-center gap-1 transition">
-                                <ion-icon name="flash-outline" class="text-base"></ion-icon> Aktifkan Mode Absen Tanpa GPS
-                            </button>
-                        </div>`;
+                        Google Sites memblokir sensor lokasi pada kode HTML sematan.`;
                     } else {
                         msg = `<b>Izin Lokasi Ditolak.</b> Browser memblokir akses lokasi.<br>
                         <button id="openGpsHelpBtn" class="mt-2 bg-red-600 text-white px-3 py-1 rounded text-xs font-semibold hover:bg-red-700 shadow">
@@ -699,19 +750,6 @@
                     document.getElementById('openGpsHelpBtn')?.addEventListener('click', () => {
                         gpsHelpModal?.classList.remove('hidden');
                     });
-
-                    document.getElementById('quickBypassGpsBtn')?.addEventListener('click', async () => {
-                        userProfile.bypassGps = true;
-                        if (bypassGpsCheck) bypassGpsCheck.checked = true;
-                        if (profileDocRef) {
-                            try {
-                                await setDoc(profileDocRef, { bypassGps: true }, { merge: true });
-                            } catch(e) { 
-                                console.error("Gagal simpan bypass:", e); 
-                            }
-                        }
-                        updateLocationAndGeofence();
-                    });
                 }, 100);
             }
 
@@ -721,6 +759,63 @@
                 { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
             );
         }
+
+        document.getElementById('loginButton')?.addEventListener('click', async () => {
+            const email = document.getElementById('loginEmail')?.value;
+            const password = document.getElementById('loginPassword')?.value;
+            const errorEl = document.getElementById('authError');
+            
+            if (!email || !password) {
+                if (errorEl) errorEl.textContent = "Email dan password harus diisi.";
+                return;
+            }
+            
+            if (errorEl) errorEl.textContent = "";
+            showLoading(true);
+            
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                console.error("Login Gagal:", error);
+                if (errorEl) errorEl.textContent = "Login gagal. Periksa email dan password Anda.";
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        document.getElementById('registerButton')?.addEventListener('click', async () => {
+            const email = document.getElementById('loginEmail')?.value;
+            const password = document.getElementById('loginPassword')?.value;
+            const errorEl = document.getElementById('authError');
+
+            if (!email || !password) {
+                if (errorEl) errorEl.textContent = "Email dan password harus diisi untuk mendaftar.";
+                return;
+            }
+            
+            if (errorEl) errorEl.textContent = "";
+            showLoading(true);
+
+            try {
+                await createUserWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                console.error("Daftar Gagal:", error);
+                if (errorEl) errorEl.textContent = "Gagal mendaftar. " + error.message;
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        document.getElementById('logoutButton')?.addEventListener('click', async () => {
+            showLoading(true);
+            try {
+                await signOut(auth);
+            } catch (e) {
+                console.error("Logout error:", e);
+            } finally {
+                showLoading(false);
+            }
+        });
 
         onAuthStateChanged(auth, (user) => {
             showLoading(true);
@@ -740,56 +835,11 @@
                 absensiCollectionRef = null;
                 profileDocRef = null;
                 allAbsensiRecords = [];
-                userProfile = { nama: "", jabatan: "", targetLat: -7.67130, targetLng: 109.76280, targetRadius: 100, bypassGps: false };
+                userProfile = { nama: "", jabatan: "", targetLat: -7.656541698399906, targetLng: 109.74066738161216, targetRadius: 100, bypassGps: false, adminPin: "1234" };
                 renderRiwayat([]);
                 showPage('loginPage');
             }
             showLoading(false);
-        });
-
-        document.getElementById('loginButton')?.addEventListener('click', async () => {
-            const email = document.getElementById('loginEmail').value;
-            const password = document.getElementById('loginPassword').value;
-            const errorEl = document.getElementById('authError');
-            
-            if (!email || !password) {
-                if (errorEl) errorEl.textContent = "Email dan password harus diisi.";
-                return;
-            }
-            if (errorEl) errorEl.textContent = "";
-            showLoading(true);
-            try {
-                await signInWithEmailAndPassword(auth, email, password);
-            } catch (error) {
-                console.error("Login Error:", error);
-                if (errorEl) errorEl.textContent = "Login gagal. Periksa email dan password Anda. (" + error.message + ")";
-                showLoading(false);
-            }
-        });
-
-        document.getElementById('registerButton')?.addEventListener('click', async () => {
-            const email = document.getElementById('loginEmail').value;
-            const password = document.getElementById('loginPassword').value;
-            const errorEl = document.getElementById('authError');
-
-            if (!email || !password) {
-                if (errorEl) errorEl.textContent = "Email dan password harus diisi untuk mendaftar.";
-                return;
-            }
-            if (errorEl) errorEl.textContent = "";
-            showLoading(true);
-            try {
-                await createUserWithEmailAndPassword(auth, email, password);
-            } catch (error) {
-                console.error("Register Error:", error);
-                if (errorEl) errorEl.textContent = "Gagal mendaftar. " + error.message;
-                showLoading(false);
-            }
-        });
-
-        document.getElementById('logoutButton')?.addEventListener('click', async () => {
-            showLoading(true);
-            await signOut(auth);
         });
 
         function listenToProfile() {
@@ -800,10 +850,11 @@
                     userProfile = {
                         nama: data.nama || "",
                         jabatan: data.jabatan || "",
-                        targetLat: data.targetLat ?? -7.67130,
-                        targetLng: data.targetLng ?? 109.76280,
+                        targetLat: data.targetLat ?? -7.656541698399906,
+                        targetLng: data.targetLng ?? 109.74066738161216,
                         targetRadius: data.targetRadius ?? 100,
-                        bypassGps: data.bypassGps ?? false
+                        bypassGps: data.bypassGps ?? false,
+                        adminPin: data.adminPin || "1234"
                     };
 
                     if (profileNama) profileNama.value = userProfile.nama;
@@ -819,17 +870,17 @@
 
                     toggleProfileView(false);
                 } else {
-                    userProfile = { nama: "", jabatan: "", targetLat: -7.67130, targetLng: 109.76280, targetRadius: 100, bypassGps: false };
+                    userProfile = { nama: "", jabatan: "", targetLat: -7.656541698399906, targetLng: 109.74066738161216, targetRadius: 100, bypassGps: false, adminPin: "1234" };
                     if (profileNama) profileNama.value = "";
                     if (profileJabatan) profileJabatan.value = "";
-                    if (targetLatInput) targetLatInput.value = -7.67130;
-                    if (targetLngInput) targetLngInput.value = 109.76280;
+                    if (targetLatInput) targetLatInput.value = -7.656541698399906;
+                    if (targetLngInput) targetLngInput.value = 109.74066738161216;
                     if (targetRadiusInput) targetRadiusInput.value = 100;
                     if (bypassGpsCheck) bypassGpsCheck.checked = false;
 
                     if (viewNama) viewNama.textContent = "Belum diisi";
                     if (viewJabatan) viewJabatan.textContent = "Belum diisi";
-                    if (viewTargetCoords) viewTargetCoords.textContent = "-7.6713, 109.7628 (Radius: 100m)";
+                    if (viewTargetCoords) viewTargetCoords.textContent = "-7.656541698399906, 109.74066738161216 (Radius: 100m)";
 
                     toggleProfileView(true);
                 }
@@ -845,23 +896,11 @@
         simpanProfilButton?.addEventListener('click', async () => {
             const nama = profileNama.value;
             const jabatan = profileJabatan.value;
-            const tLat = parseFloat(targetLatInput.value);
-            const tLng = parseFloat(targetLngInput.value);
-            const tRadius = parseInt(targetRadiusInput.value);
-            const isBypass = bypassGpsCheck.checked;
             
             if (!nama || !jabatan) {
                 if (profilError) {
                     profilError.className = "text-red-600 text-sm text-center font-medium";
                     profilError.textContent = "Nama dan Jabatan harus diisi.";
-                }
-                return;
-            }
-
-            if (isNaN(tLat) || isNaN(tLng) || isNaN(tRadius)) {
-                if (profilError) {
-                    profilError.className = "text-red-600 text-sm text-center font-medium";
-                    profilError.textContent = "Koordinat dan radius harus angka yang valid.";
                 }
                 return;
             }
@@ -872,16 +911,12 @@
                 if (!profileDocRef) throw new Error("Referensi profil tidak ditemukan.");
                 await setDoc(profileDocRef, { 
                     nama, 
-                    jabatan, 
-                    targetLat: tLat, 
-                    targetLng: tLng, 
-                    targetRadius: tRadius,
-                    bypassGps: isBypass
+                    jabatan 
                 }, { merge: true });
                 
                 if (profilError) {
                     profilError.className = "text-green-600 text-sm text-center font-medium";
-                    profilError.textContent = "Profil & titik lokasi berhasil disimpan!";
+                    profilError.textContent = "Profil Guru berhasil disimpan!";
                 }
                 
                 toggleProfileView(false);
@@ -892,6 +927,83 @@
                 if (profilError) {
                     profilError.className = "text-red-600 text-sm text-center font-medium";
                     profilError.textContent = `Gagal menyimpan profil. (${error.message})`;
+                }
+            }
+            showLoading(false);
+        });
+
+        openAdminModalBtn?.addEventListener('click', () => {
+            if (adminPinInput) adminPinInput.value = "";
+            if (adminPinError) adminPinError.textContent = "";
+            if (adminFormMsg) adminFormMsg.textContent = "";
+            adminPinSection?.classList.remove('hidden');
+            adminLocationForm?.classList.add('hidden');
+            adminModal?.classList.remove('hidden');
+        });
+
+        closeAdminModalBtn?.addEventListener('click', () => {
+            adminModal?.classList.add('hidden');
+        });
+
+        verifyAdminPinBtn?.addEventListener('click', () => {
+            const enteredPin = adminPinInput.value.trim();
+            const currentPin = userProfile.adminPin || "1234";
+
+            if (enteredPin === currentPin) {
+                if (adminPinError) adminPinError.textContent = "";
+                adminPinSection?.classList.add('hidden');
+                adminLocationForm?.classList.remove('hidden');
+            } else {
+                if (adminPinError) adminPinError.textContent = "PIN Admin salah! (Default: 1234)";
+            }
+        });
+
+        simpanAdminLocationBtn?.addEventListener('click', async () => {
+            const tLat = parseFloat(targetLatInput.value);
+            const tLng = parseFloat(targetLngInput.value);
+            const tRadius = parseInt(targetRadiusInput.value);
+            const isBypass = bypassGpsCheck.checked;
+            const newPin = newAdminPinInput.value.trim();
+
+            if (isNaN(tLat) || isNaN(tLng) || isNaN(tRadius)) {
+                if (adminFormMsg) {
+                    adminFormMsg.className = "text-xs text-center font-medium text-red-600";
+                    adminFormMsg.textContent = "Koordinat dan radius harus angka yang valid.";
+                }
+                return;
+            }
+
+            showLoading(true);
+            try {
+                if (!profileDocRef) throw new Error("Referensi profil tidak ditemukan.");
+                
+                const updateData = {
+                    targetLat: tLat,
+                    targetLng: tLng,
+                    targetRadius: tRadius,
+                    bypassGps: isBypass
+                };
+
+                if (newPin && newPin.length >= 4) {
+                    updateData.adminPin = newPin;
+                }
+
+                await setDoc(profileDocRef, updateData, { merge: true });
+
+                if (adminFormMsg) {
+                    adminFormMsg.className = "text-xs text-center font-medium text-green-600";
+                    adminFormMsg.textContent = "Titik lokasi sekolah berhasil diperbarui!";
+                }
+
+                setTimeout(() => {
+                    adminModal?.classList.add('hidden');
+                }, 1200);
+
+            } catch (error) {
+                console.error("Gagal menyimpan lokasi target:", error);
+                if (adminFormMsg) {
+                    adminFormMsg.className = "text-xs text-center font-medium text-red-600";
+                    adminFormMsg.textContent = `Gagal menyimpan: ${error.message}`;
                 }
             }
             showLoading(false);
