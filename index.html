@@ -33,25 +33,34 @@
         }
         .modal-enter {
             opacity: 0;
-            transform: scale(0.9);
+            transform: scale(0.95);
         }
         .modal-enter-active {
             opacity: 1;
             transform: scale(1);
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-        /* Style Map Canvas */
         #map {
             height: 200px;
             width: 100%;
             border-radius: 0.75rem;
             z-index: 10;
         }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
     </style>
 </head>
 <body class="bg-gray-100">
 
-    <div class="max-w-md mx-auto min-h-screen bg-white shadow-2xl flex flex-col">
+    <div class="max-w-md mx-auto min-h-screen bg-white shadow-2xl flex flex-col relative">
 
         <!-- 1. Halaman Login -->
         <div id="loginPage" class="flex-1 flex flex-col justify-center items-center p-8 bg-gradient-to-br from-blue-100 to-indigo-200">
@@ -60,19 +69,18 @@
             <p class="text-lg text-gray-600 mb-8">MITU Tirtomoyo</p>
             
             <div class="w-full space-y-4">
-                <input id="loginEmail" type="email" placeholder="Email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
+                <input id="loginEmail" type="email" placeholder="Email (contoh: guru@mitu.sch.id)" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm text-sm">
                 
-                <!-- Kolom Password dengan Tombol Ikon Mata -->
                 <div class="relative w-full">
-                    <input id="loginPassword" type="password" placeholder="Password" class="w-full px-4 py-3 pr-11 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
+                    <input id="loginPassword" type="password" placeholder="Password" class="w-full px-4 py-3 pr-11 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm text-sm">
                     <button type="button" id="togglePasswordBtn" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600 focus:outline-none p-1 transition">
-                        <ion-icon id="eyeIcon" name="eye-outline" class="text-2xl align-middle"></ion-icon>
+                        <ion-icon id="eyeIcon" name="eye-outline" class="text-xl align-middle"></ion-icon>
                     </button>
                 </div>
 
-                <button id="loginButton" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md">Login</button>
-                <button id="registerButton" class="w-full bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition duration-300 shadow-md">Daftar Akun Baru</button>
-                <p id="authError" class="text-red-600 text-sm text-center font-medium"></p>
+                <button id="loginButton" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md text-sm">Login</button>
+                <button id="registerButton" class="w-full bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition duration-300 shadow-md text-sm">Daftar Akun Baru</button>
+                <p id="authError" class="text-red-600 text-xs text-center font-medium"></p>
             </div>
         </div>
 
@@ -95,85 +103,86 @@
                     </div>
 
                     <!-- Form Profil & Pengaturan Koordinat Sekolah -->
-                    <div class="mt-8 bg-white p-6 rounded-lg shadow-md border border-gray-200">
-                        <h3 class="text-xl font-semibold text-gray-800 mb-4 text-center">Profil & Lokasi Absensi</h3>
+                    <div class="mt-8 bg-white p-5 rounded-xl shadow-md border border-gray-200">
+                        <h3 class="text-lg font-bold text-gray-800 mb-3 text-center">Profil Guru / Pegawai</h3>
                         
-                        <div id="profileView" class="hidden space-y-3">
+                        <div id="profileView" class="hidden space-y-2.5 text-left">
                             <div>
-                                <p class="text-xs font-medium text-gray-500 uppercase">Nama Lengkap</p>
-                                <p id="viewNama" class="text-base font-semibold text-gray-800">Belum diisi</p>
+                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Nama Lengkap</p>
+                                <p id="viewNama" class="text-sm font-semibold text-gray-800">Belum diisi</p>
                             </div>
                             <div>
-                                <p class="text-xs font-medium text-gray-500 uppercase">Jabatan</p>
-                                <p id="viewJabatan" class="text-base font-semibold text-gray-800">Belum diisi</p>
+                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Jabatan / Tugas</p>
+                                <p id="viewJabatan" class="text-sm font-semibold text-gray-800">Belum diisi</p>
                             </div>
                             <div class="pt-2 border-t border-gray-100">
-                                <p class="text-xs font-medium text-gray-500 uppercase">Target Lokasi Sekolah</p>
-                                <p id="viewTargetCoords" class="text-xs font-mono text-gray-700">-7.656541698399906, 109.74066738161216 (Radius: 100m)</p>
+                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Lokasi Sekolah Target</p>
+                                <p id="viewTargetCoords" class="text-xs font-mono text-gray-600">-7.656541698399906, 109.74066738161216 (Radius: 100m)</p>
                             </div>
+
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
-                                <button id="editProfilButton" class="w-full bg-gray-200 text-gray-700 py-2 rounded-lg font-semibold hover:bg-gray-300 transition shadow-sm text-xs">
-                                    Edit Profil Guru
+                                <button id="editProfilButton" class="w-full bg-gray-100 text-gray-700 border border-gray-300 py-2 rounded-lg font-semibold hover:bg-gray-200 transition shadow-sm text-xs">
+                                    Edit Profil
                                 </button>
-                                <button id="openAdminModalBtn" class="w-full bg-indigo-100 text-indigo-700 border border-indigo-300 py-2 rounded-lg font-semibold hover:bg-indigo-200 transition shadow-sm text-xs flex items-center justify-center gap-1">
-                                    <ion-icon name="lock-closed-outline"></ion-icon> Kelola Titik Target (Admin)
+                                <button id="openAdminModalBtn" class="w-full bg-indigo-600 text-white py-2 rounded-lg font-semibold hover:bg-indigo-700 transition shadow-sm text-xs flex items-center justify-center gap-1">
+                                    <ion-icon name="shield-checkmark-outline" class="text-base"></ion-icon> Panel Admin
                                 </button>
                             </div>
                         </div>
                         
-                        <div id="profileEditForm" class="space-y-4">
+                        <div id="profileEditForm" class="space-y-3">
                             <div>
-                                <label for="profileNama" class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
-                                <input type="text" id="profileNama" placeholder="Contoh: Akhmad Mukhsin, S.Pd" class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
+                                <label for="profileNama" class="block text-xs font-semibold text-gray-700">Nama Lengkap & Gelar</label>
+                                <input type="text" id="profileNama" placeholder="Contoh: Akhmad Mukhsin, S.Pd" class="mt-1 w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
                             </div>
                             <div>
-                                <label for="profileJabatan" class="block text-sm font-medium text-gray-700">Jabatan</label>
-                                <input type="text" id="profileJabatan" placeholder="Contoh: Guru Kelas 2 A" class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
+                                <label for="profileJabatan" class="block text-xs font-semibold text-gray-700">Jabatan / Tugas Mengajar</label>
+                                <input type="text" id="profileJabatan" placeholder="Contoh: Guru Kelas 2 A" class="mt-1 w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
                             </div>
 
-                            <button id="simpanProfilButton" class="w-full bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition shadow-md">
+                            <button id="simpanProfilButton" class="w-full bg-green-600 text-white py-2.5 rounded-lg text-xs font-semibold hover:bg-green-700 transition shadow-md">
                                 Simpan Profil Guru
                             </button>
-                            <p id="profilError" class="text-green-600 text-sm text-center font-medium"></p>
+                            <p id="profilError" class="text-xs text-center font-medium"></p>
                         </div>
                     </div>
 
-                    <button id="logoutButton" class="mt-8 text-sm text-gray-600 hover:text-red-700 transition w-full">
-                        Logout
+                    <button id="logoutButton" class="mt-8 text-xs text-gray-500 hover:text-red-600 transition w-full font-medium">
+                        Keluar / Logout Akun
                     </button>
                 </div>
 
                 <!-- Tab Riwayat -->
                 <div id="riwayatTab" class="hidden">
-                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Riwayat Absensi</h2>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Riwayat Absen Saya</h2>
                     
                     <div class="flex space-x-2 mb-4">
-                        <select id="monthFilter" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
+                        <select id="monthFilter" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
                             <option value="all">Semua Bulan</option>
                         </select>
-                        <button id="downloadExcelButton" class="bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700 transition shadow flex items-center space-x-2">
-                            <ion-icon name="download-outline"></ion-icon>
-                            <span>XLSX</span>
+                        <button id="downloadExcelButton" class="bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-green-700 transition shadow flex items-center space-x-1">
+                            <ion-icon name="download-outline" class="text-base"></ion-icon>
+                            <span>Unduh XLSX</span>
                         </button>
                     </div>
 
                     <div id="riwayatList" class="space-y-3">
-                        <p class="text-gray-500 text-center py-4">Memuat riwayat...</p>
+                        <p class="text-gray-500 text-center py-4 text-xs">Memuat riwayat...</p>
                     </div>
                 </div>
 
             </main>
 
             <!-- Navigasi Tab Bawah -->
-            <nav class="w-full max-w-md mx-auto bg-white border-t border-gray-200 fixed bottom-0 left-1/2 -translate-x-1/2">
+            <nav class="w-full max-w-md mx-auto bg-white border-t border-gray-200 fixed bottom-0 left-1/2 -translate-x-1/2 z-20">
                 <div class="flex justify-around">
                     <button id="navHomeButton" class="tab-button flex-1 py-3 flex flex-col items-center text-blue-600">
                         <ion-icon name="home-outline" class="text-2xl"></ion-icon>
-                        <span class="text-xs font-medium">Home</span>
+                        <span class="text-[10px] font-semibold">Home</span>
                     </button>
                     <button id="navRiwayatButton" class="tab-button flex-1 py-3 flex flex-col items-center text-gray-500">
                         <ion-icon name="list-outline" class="text-2xl"></ion-icon>
-                        <span class="text-xs font-medium">Riwayat</span>
+                        <span class="text-[10px] font-semibold">Riwayat Saya</span>
                     </button>
                 </div>
             </nav>
@@ -235,19 +244,17 @@
 
     <!-- 4. Modal Notifikasi -->
     <div id="notificationModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center p-4 z-50">
-        <div id="modalContent" class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full modal-enter">
-            <div class="text-center">
-                <ion-icon id="modalIcon" name="checkmark-circle-outline" class="text-6xl text-green-500 mb-4"></ion-icon>
-                <h3 id="modalTitle" class="text-xl font-semibold mb-2">Absensi Berhasil</h3>
-                <p id="modalMessage" class="text-gray-700 mb-6"></p>
-                <button id="closeModalButton" class="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700 transition">
-                    Tutup
-                </button>
-            </div>
+        <div id="modalContent" class="bg-white p-6 rounded-xl shadow-xl max-w-sm w-full modal-enter text-center">
+            <ion-icon id="modalIcon" name="checkmark-circle-outline" class="text-6xl text-green-500 mb-4"></ion-icon>
+            <h3 id="modalTitle" class="text-xl font-semibold mb-2">Absensi Berhasil</h3>
+            <p id="modalMessage" class="text-gray-700 text-sm mb-6"></p>
+            <button id="closeModalButton" class="w-full bg-blue-600 text-white py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition text-sm">
+                Tutup
+            </button>
         </div>
     </div>
 
-    <!-- Modal Petunjuk Membuka Blokir GPS -->
+    <!-- Modal Petunjuk GPS -->
     <div id="gpsHelpModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4 z-50">
         <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full text-left space-y-4">
             <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
@@ -255,18 +262,17 @@
                 Cara Membuka Izin Lokasi
             </h3>
             <div class="text-xs text-gray-600 space-y-2 border-t border-b border-gray-100 py-3">
-                <p><b>A. Jika Menggunakan Komputer / Laptop (Chrome/Edge):</b></p>
+                <p><b>A. Komputer / Laptop (Chrome/Edge):</b></p>
                 <ol class="list-decimal pl-4 space-y-1">
-                    <li>Klik ikon <b>Gembok / Setelan Situs</b> di sebelah kiri alamat URL (Address Bar) paling atas.</li>
-                    <li>Cari menu <b>Location / Lokasi</b>.</li>
-                    <li>Ubah pengaturannya menjadi <b>Allow (Izinkan)</b>.</li>
-                    <li>Muat ulang (Refresh) halaman web ini.</li>
+                    <li>Klik ikon <b>Gembok / Setelan Situs</b> di sebelah kiri URL address bar.</li>
+                    <li>Cari menu <b>Lokasi / Location</b>.</li>
+                    <li>Ubah menjadi <b>Allow (Izinkan)</b> lalu muat ulang halaman.</li>
                 </ol>
-                <p class="pt-2"><b>B. Jika Menggunakan HP Android / iPhone:</b></p>
+                <p class="pt-2"><b>B. HP Android / iPhone:</b></p>
                 <ol class="list-decimal pl-4 space-y-1">
                     <li>Buka Setelan HP -> Aplikasi -> Browser (Chrome).</li>
                     <li>Pilih Izin (Permissions) -> Lokasi -> Izinkan.</li>
-                    <li>Pastikan GPS / Lokasi pada HP Anda dalam keadaan AKTIF.</li>
+                    <li>Pastikan GPS HP dalam keadaan AKTIF.</li>
                 </ol>
             </div>
             <button id="closeGpsHelpBtn" class="w-full bg-blue-600 text-white py-2.5 rounded-lg text-xs font-semibold hover:bg-blue-700 transition">
@@ -275,70 +281,124 @@
         </div>
     </div>
 
-    <!-- Modal Pengaturan Titik Lokasi Target (Khusus Admin) -->
-    <div id="adminModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4 z-50">
-        <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full text-left space-y-4">
-            <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="text-base font-bold text-gray-800 flex items-center gap-1.5">
-                    <ion-icon name="shield-checkmark-outline" class="text-indigo-600 text-xl"></ion-icon>
-                    Pengaturan Titik Target (Admin)
-                </h3>
-                <button id="closeAdminModalBtn" class="text-gray-400 hover:text-gray-600">
+    <!-- 5. PANEL ADMIN MODAL -->
+    <div id="adminModal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center p-3 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full flex flex-col max-h-[90vh] overflow-hidden">
+            
+            <!-- Header Modal -->
+            <div class="bg-indigo-600 p-4 text-white flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <ion-icon name="shield-checkmark" class="text-2xl text-yellow-300"></ion-icon>
+                    <div>
+                        <h3 class="font-bold text-base leading-none">Panel Admin Sekolah</h3>
+                        <p class="text-[10px] text-indigo-200 mt-1">Kelola Akun, Lokasi & Rekap Absensi PTK</p>
+                    </div>
+                </div>
+                <button id="closeAdminModalBtn" class="text-indigo-200 hover:text-white p-1">
                     <ion-icon name="close-outline" class="text-2xl"></ion-icon>
                 </button>
             </div>
 
-            <!-- PIN Verification View -->
-            <div id="adminPinSection" class="space-y-3">
-                <p class="text-xs text-gray-600">Masukkan PIN Admin untuk mengubah titik lokasi target absensi sekolah.</p>
+            <!-- PIN Verification Section (If not verified yet) -->
+            <div id="adminPinSection" class="p-6 space-y-4">
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <ion-icon name="lock-closed" class="text-2xl"></ion-icon>
+                    </div>
+                    <h4 class="font-bold text-gray-800 text-base">Verifikasi Akses Admin</h4>
+                    <p class="text-xs text-gray-500 mt-1">Masukkan PIN khusus Admin untuk membuka panel manajemen sekolah.</p>
+                </div>
                 <div>
                     <label for="adminPinInput" class="block text-xs font-semibold text-gray-700 mb-1">PIN Admin (Default: 1234)</label>
-                    <input type="password" id="adminPinInput" placeholder="Masukkan 4 digit PIN" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <input type="password" id="adminPinInput" placeholder="Masukkan 4 digit PIN" class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-center font-mono tracking-widest">
                 </div>
-                <button id="verifyAdminPinBtn" class="w-full bg-indigo-600 text-white py-2 rounded-lg text-xs font-semibold hover:bg-indigo-700 transition shadow">
-                    Verifikasi PIN
+                <button id="verifyAdminPinBtn" class="w-full bg-indigo-600 text-white py-2.5 rounded-lg text-xs font-semibold hover:bg-indigo-700 transition shadow">
+                    Masuk ke Panel Admin
                 </button>
                 <p id="adminPinError" class="text-red-600 text-xs text-center font-medium"></p>
             </div>
 
-            <!-- Admin Settings Form (Hidden until PIN verified) -->
-            <div id="adminLocationForm" class="hidden space-y-3">
-                <div class="p-2 bg-indigo-50 text-indigo-800 text-xs rounded border border-indigo-200 font-medium">
-                    PIN Terverifikasi. Silakan atur titik lokasi sekolah:
+            <!-- Panel Admin Main Content (Hidden until PIN verified) -->
+            <div id="adminMainContent" class="hidden flex-1 flex flex-col overflow-hidden">
+                
+                <!-- Navigasi Tab Admin -->
+                <div class="flex border-b border-gray-200 bg-gray-50 text-xs">
+                    <button id="adminTabRekapBtn" class="flex-1 py-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 flex items-center justify-center gap-1">
+                        <ion-icon name="stats-chart-outline" class="text-sm"></ion-icon> Rekap Semua Guru
+                    </button>
+                    <button id="adminTabAkunBtn" class="flex-1 py-3 font-semibold text-gray-500 border-b-2 border-transparent hover:text-indigo-600 flex items-center justify-center gap-1">
+                        <ion-icon name="people-outline" class="text-sm"></ion-icon> Akun PTK
+                    </button>
+                    <button id="adminTabLokasiBtn" class="flex-1 py-3 font-semibold text-gray-500 border-b-2 border-transparent hover:text-indigo-600 flex items-center justify-center gap-1">
+                        <ion-icon name="navigate-outline" class="text-sm"></ion-icon> Titik Lokasi
+                    </button>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label for="targetLat" class="block text-xs font-medium text-gray-600">Latitude Target</label>
-                        <input type="number" step="any" id="targetLat" value="-7.656541698399906" class="mt-1 w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+
+                <!-- Tab 1: Rekap Absensi Semua Guru -->
+                <div id="adminTabRekap" class="p-4 flex-1 overflow-y-auto space-y-3 custom-scrollbar">
+                    <div class="flex justify-between items-center gap-2">
+                        <select id="adminMonthFilter" class="flex-1 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">Semua Bulan</option>
+                        </select>
+                        <button id="adminDownloadAllExcelBtn" class="bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-green-700 transition shadow flex items-center gap-1">
+                            <ion-icon name="download-outline" class="text-sm"></ion-icon> Unduh Rekap All Guru
+                        </button>
+                    </div>
+
+                    <div id="adminRekapList" class="space-y-2">
+                        <p class="text-xs text-gray-500 text-center py-4">Memuat data absensi kolektif...</p>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Kumpulan Akun PTK / Guru -->
+                <div id="adminTabAkun" class="hidden p-4 flex-1 overflow-y-auto space-y-3 custom-scrollbar">
+                    <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 p-2.5 rounded-lg text-[11px] leading-relaxed">
+                        <b>ℹ️ Catatan Keamanan Password:</b><br>
+                        Sistem keamanan Firebase mengacak (hash) password demi privasi sehingga password mentah tidak dapat dibaca. Admin dapat melihat daftar akun terdaftar dan mereset/mengganti password guru jika dibutuhkan.
+                    </div>
+
+                    <div id="adminUserRosterList" class="space-y-2">
+                        <p class="text-xs text-gray-500 text-center py-4">Memuat daftar akun PTK...</p>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Pengaturan Titik Lokasi Target -->
+                <div id="adminTabLokasi" class="hidden p-4 flex-1 overflow-y-auto space-y-3 custom-scrollbar">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="targetLat" class="block text-xs font-medium text-gray-600">Latitude Target</label>
+                            <input type="number" step="any" id="targetLat" value="-7.656541698399906" class="mt-1 w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="targetLng" class="block text-xs font-medium text-gray-600">Longitude Target</label>
+                            <input type="number" step="any" id="targetLng" value="109.74066738161216" class="mt-1 w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
                     </div>
                     <div>
-                        <label for="targetLng" class="block text-xs font-medium text-gray-600">Longitude Target</label>
-                        <input type="number" step="any" id="targetLng" value="109.74066738161216" class="mt-1 w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <label for="targetRadius" class="block text-xs font-medium text-gray-600">Radius Jangkauan Maksimal (Meter)</label>
+                        <input type="number" id="targetRadius" value="100" class="mt-1 w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
+                    <div class="flex items-center space-x-2 pt-1">
+                        <input type="checkbox" id="bypassGpsCheck" class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500">
+                        <label for="bypassGpsCheck" class="text-xs font-semibold text-red-600 cursor-pointer">
+                            Matikan Cek GPS (Mode Uji Coba)
+                        </label>
+                    </div>
+                    <div class="pt-2 border-t border-gray-100">
+                        <label for="newAdminPinInput" class="block text-xs font-medium text-gray-600">Ubah PIN Admin (Opsional)</label>
+                        <input type="password" id="newAdminPinInput" placeholder="PIN Baru (Kosongkan jika tak diubah)" class="mt-1 w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <button id="simpanAdminLocationBtn" class="w-full bg-green-600 text-white py-2 rounded-lg text-xs font-semibold hover:bg-green-700 transition shadow">
+                        Simpan Pengaturan Sekolah
+                    </button>
+                    <p id="adminFormMsg" class="text-xs text-center font-medium"></p>
                 </div>
-                <div>
-                    <label for="targetRadius" class="block text-xs font-medium text-gray-600">Radius Jangkauan Maksimal (Meter)</label>
-                    <input type="number" id="targetRadius" value="100" class="mt-1 w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-                <div class="flex items-center space-x-2 pt-1">
-                    <input type="checkbox" id="bypassGpsCheck" class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500">
-                    <label for="bypassGpsCheck" class="text-xs font-semibold text-red-600 cursor-pointer">
-                        Matikan Cek GPS (Mode Uji Coba)
-                    </label>
-                </div>
-                <div class="pt-2 border-t border-gray-100">
-                    <label for="newAdminPinInput" class="block text-xs font-medium text-gray-600">Ubah PIN Admin (Opsional)</label>
-                    <input type="password" id="newAdminPinInput" placeholder="PIN Baru (Kosongkan jika tak diubah)" class="mt-1 w-full px-2 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-                <button id="simpanAdminLocationBtn" class="w-full bg-green-600 text-white py-2 rounded-lg text-xs font-semibold hover:bg-green-700 transition shadow">
-                    Simpan Titik Target Sekolah
-                </button>
-                <p id="adminFormMsg" class="text-xs text-center font-medium"></p>
+
             </div>
         </div>
     </div>
 
-    <!-- 5. Indikator Loading -->
+    <!-- Indikator Loading -->
     <div id="loadingIndicator" class="hidden fixed inset-0 bg-white bg-opacity-80 flex justify-center items-center z-50">
         <div class="relative flex items-center justify-center">
             <div class="absolute animate-ping h-16 w-16 rounded-full bg-blue-400 opacity-75"></div>
@@ -355,7 +415,7 @@
             onAuthStateChanged, 
             createUserWithEmailAndPassword, 
             signInWithEmailAndPassword, 
-            signOut 
+            signOut
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { 
             getFirestore, 
@@ -387,9 +447,13 @@
         let app, auth, db, analytics, userId;
         let absensiCollectionRef = null;
         let profileDocRef = null;
-        let allAbsensiRecords = [];
+        let publicAbsensiCollectionRef = null;
+        let publicUserRosterRef = null;
 
-        // Updated default coordinates
+        let allAbsensiRecords = [];
+        let globalAllTeachersAbsensi = [];
+        let globalUserRosterList = [];
+
         let userProfile = { 
             nama: "", 
             jabatan: "", 
@@ -420,6 +484,7 @@
             document.body.innerHTML = "<p class='p-4 text-red-600 font-bold'>Error: Gagal menginisialisasi aplikasi. Cek konfigurasi Firebase.</p>";
         }
 
+        // DOM Elements
         const loginPage = document.getElementById('loginPage');
         const mainPage = document.getElementById('mainPage');
         const absensiPage = document.getElementById('absensiPage');
@@ -460,23 +525,33 @@
         const refreshLocationBtn = document.getElementById('refreshLocationBtn');
         const locationStatusBadge = document.getElementById('locationStatusBadge');
 
-        // Logika Toggle Lihat Password
         const togglePasswordBtn = document.getElementById('togglePasswordBtn');
         const loginPasswordInput = document.getElementById('loginPassword');
         const eyeIcon = document.getElementById('eyeIcon');
 
-        // DOM Elements Admin Modal
+        // Admin Modal DOM
         const adminModal = document.getElementById('adminModal');
         const openAdminModalBtn = document.getElementById('openAdminModalBtn');
         const closeAdminModalBtn = document.getElementById('closeAdminModalBtn');
         const adminPinSection = document.getElementById('adminPinSection');
-        const adminLocationForm = document.getElementById('adminLocationForm');
+        const adminMainContent = document.getElementById('adminMainContent');
         const adminPinInput = document.getElementById('adminPinInput');
         const verifyAdminPinBtn = document.getElementById('verifyAdminPinBtn');
         const adminPinError = document.getElementById('adminPinError');
         const simpanAdminLocationBtn = document.getElementById('simpanAdminLocationBtn');
         const adminFormMsg = document.getElementById('adminFormMsg');
         const newAdminPinInput = document.getElementById('newAdminPinInput');
+
+        const adminTabRekapBtn = document.getElementById('adminTabRekapBtn');
+        const adminTabAkunBtn = document.getElementById('adminTabAkunBtn');
+        const adminTabLokasiBtn = document.getElementById('adminTabLokasiBtn');
+        const adminTabRekap = document.getElementById('adminTabRekap');
+        const adminTabAkun = document.getElementById('adminTabAkun');
+        const adminTabLokasi = document.getElementById('adminTabLokasi');
+        const adminRekapList = document.getElementById('adminRekapList');
+        const adminUserRosterList = document.getElementById('adminUserRosterList');
+        const adminMonthFilter = document.getElementById('adminMonthFilter');
+        const adminDownloadAllExcelBtn = document.getElementById('adminDownloadAllExcelBtn');
 
         togglePasswordBtn?.addEventListener('click', () => {
             const isPassword = loginPasswordInput.type === 'password';
@@ -602,11 +677,28 @@
                 profileEditForm?.classList.remove('hidden');
                 if (profilError) {
                     profilError.textContent = "";
-                    profilError.className = "text-green-600 text-sm text-center font-medium";
+                    profilError.className = "text-green-600 text-xs text-center font-medium";
                 }
             } else {
                 profileView?.classList.remove('hidden');
                 profileEditForm?.classList.add('hidden');
+            }
+        }
+
+        // Fungsi Sinkronisasi Otomatis Profil ke Public Roster untuk Admin
+        async function syncUserToPublicRoster() {
+            if (!userId || !db) return;
+            try {
+                const userRosterDoc = doc(db, 'artifacts', appId, 'public', 'data', 'user_roster', userId);
+                await setDoc(userRosterDoc, {
+                    uid: userId,
+                    email: auth.currentUser?.email || "",
+                    nama: userProfile.nama || "Guru Belum Diisi",
+                    jabatan: userProfile.jabatan || "Pegawai/PTK",
+                    updatedAt: Timestamp.now()
+                }, { merge: true });
+            } catch (err) {
+                console.log("Roster sync note:", err.message);
             }
         }
 
@@ -715,7 +807,6 @@
                 console.error("Geolocation Error:", error);
 
                 if (!isFallbackAttempt && (error.code === error.TIMEOUT || error.code === error.POSITION_UNAVAILABLE)) {
-                    console.log("Mencoba fallback mode lokasi akurasi standar...");
                     navigator.geolocation.getCurrentPosition(
                         handleSuccess,
                         (fallbackErr) => handleError(fallbackErr, true),
@@ -724,19 +815,12 @@
                     return;
                 }
 
-                const isInsideIframe = window.self !== window.top;
-
                 let msg = "Gagal membaca GPS.";
                 if (error.code === error.PERMISSION_DENIED) {
-                    if (isInsideIframe) {
-                        msg = `<b>Akses GPS Dibatasi oleh Google Sites (Iframe).</b><br>
-                        Google Sites memblokir sensor lokasi pada kode HTML sematan.`;
-                    } else {
-                        msg = `<b>Izin Lokasi Ditolak.</b> Browser memblokir akses lokasi.<br>
-                        <button id="openGpsHelpBtn" class="mt-2 bg-red-600 text-white px-3 py-1 rounded text-xs font-semibold hover:bg-red-700 shadow">
-                            Klik Cara Membuka Izin GPS
-                        </button>`;
-                    }
+                    msg = `<b>Izin Lokasi Ditolak.</b> Browser memblokir akses lokasi.<br>
+                    <button id="openGpsHelpBtn" class="mt-2 bg-red-600 text-white px-3 py-1 rounded text-xs font-semibold hover:bg-red-700 shadow">
+                        Klik Cara Membuka Izin GPS
+                    </button>`;
                 } else if (error.code === error.POSITION_UNAVAILABLE) {
                     msg = "<b>Sinyal GPS Tidak Tersedia.</b> Pastikan GPS / Lokasi HP Anda sudah diaktifkan.";
                 } else if (error.code === error.TIMEOUT) {
@@ -760,6 +844,7 @@
             );
         }
 
+        // Auth Operations
         document.getElementById('loginButton')?.addEventListener('click', async () => {
             const email = document.getElementById('loginEmail')?.value;
             const password = document.getElementById('loginPassword')?.value;
@@ -797,7 +882,17 @@
             showLoading(true);
 
             try {
-                await createUserWithEmailAndPassword(auth, email, password);
+                const cred = await createUserWithEmailAndPassword(auth, email, password);
+                if (cred.user) {
+                    const userRosterDoc = doc(db, 'artifacts', appId, 'public', 'data', 'user_roster', cred.user.uid);
+                    await setDoc(userRosterDoc, {
+                        uid: cred.user.uid,
+                        email: email,
+                        nama: "Guru Belum Diisi",
+                        jabatan: "Pegawai/PTK",
+                        registeredAt: Timestamp.now()
+                    }, { merge: true });
+                }
             } catch (error) {
                 console.error("Daftar Gagal:", error);
                 if (errorEl) errorEl.textContent = "Gagal mendaftar. " + error.message;
@@ -825,6 +920,9 @@
                 absensiCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/absensi`);
                 profileDocRef = doc(db, `artifacts/${appId}/users/${userId}/profile`, "data");
                 
+                publicAbsensiCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'all_absensi');
+                publicUserRosterRef = collection(db, 'artifacts', appId, 'public', 'data', 'user_roster');
+
                 showPage('mainPage');
                 showTab('homeTab');
                 listenToAbsensi();
@@ -884,10 +982,14 @@
 
                     toggleProfileView(true);
                 }
+
+                // Otomatis sinkronkan profil pengguna ke Roster Publik
+                syncUserToPublicRoster();
+
             }, (error) => {
                 console.error("Error listening to profile:", error);
                 if (profilError) {
-                    profilError.className = "text-red-600 text-sm text-center font-medium";
+                    profilError.className = "text-red-600 text-xs text-center font-medium";
                     profilError.textContent = `Gagal memuat profil. (${error.message})`;
                 }
             });
@@ -899,7 +1001,7 @@
             
             if (!nama || !jabatan) {
                 if (profilError) {
-                    profilError.className = "text-red-600 text-sm text-center font-medium";
+                    profilError.className = "text-red-600 text-xs text-center font-medium";
                     profilError.textContent = "Nama dan Jabatan harus diisi.";
                 }
                 return;
@@ -914,8 +1016,14 @@
                     jabatan 
                 }, { merge: true });
                 
+                userProfile.nama = nama;
+                userProfile.jabatan = jabatan;
+
+                // Sync to public roster
+                await syncUserToPublicRoster();
+
                 if (profilError) {
-                    profilError.className = "text-green-600 text-sm text-center font-medium";
+                    profilError.className = "text-green-600 text-xs text-center font-medium";
                     profilError.textContent = "Profil Guru berhasil disimpan!";
                 }
                 
@@ -925,19 +1033,20 @@
             } catch (error) {
                 console.error("Gagal menyimpan profil:", error);
                 if (profilError) {
-                    profilError.className = "text-red-600 text-sm text-center font-medium";
+                    profilError.className = "text-red-600 text-xs text-center font-medium";
                     profilError.textContent = `Gagal menyimpan profil. (${error.message})`;
                 }
             }
             showLoading(false);
         });
 
+        // Admin Modal Controls
         openAdminModalBtn?.addEventListener('click', () => {
             if (adminPinInput) adminPinInput.value = "";
             if (adminPinError) adminPinError.textContent = "";
             if (adminFormMsg) adminFormMsg.textContent = "";
             adminPinSection?.classList.remove('hidden');
-            adminLocationForm?.classList.add('hidden');
+            adminMainContent?.classList.add('hidden');
             adminModal?.classList.remove('hidden');
         });
 
@@ -952,10 +1061,45 @@
             if (enteredPin === currentPin) {
                 if (adminPinError) adminPinError.textContent = "";
                 adminPinSection?.classList.add('hidden');
-                adminLocationForm?.classList.remove('hidden');
+                adminMainContent?.classList.remove('hidden');
+                
+                // Load Admin Data
+                loadAdminAllAbsensi();
+                loadAdminUserRoster();
             } else {
                 if (adminPinError) adminPinError.textContent = "PIN Admin salah! (Default: 1234)";
             }
+        });
+
+        // Admin Tabs Switcher
+        adminTabRekapBtn?.addEventListener('click', () => {
+            adminTabRekapBtn.className = "flex-1 py-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 flex items-center justify-center gap-1";
+            adminTabAkunBtn.className = "flex-1 py-3 font-semibold text-gray-500 border-b-2 border-transparent hover:text-indigo-600 flex items-center justify-center gap-1";
+            adminTabLokasiBtn.className = "flex-1 py-3 font-semibold text-gray-500 border-b-2 border-transparent hover:text-indigo-600 flex items-center justify-center gap-1";
+            
+            adminTabRekap?.classList.remove('hidden');
+            adminTabAkun?.classList.add('hidden');
+            adminTabLokasi?.classList.add('hidden');
+        });
+
+        adminTabAkunBtn?.addEventListener('click', () => {
+            adminTabAkunBtn.className = "flex-1 py-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 flex items-center justify-center gap-1";
+            adminTabRekapBtn.className = "flex-1 py-3 font-semibold text-gray-500 border-b-2 border-transparent hover:text-indigo-600 flex items-center justify-center gap-1";
+            adminTabLokasiBtn.className = "flex-1 py-3 font-semibold text-gray-500 border-b-2 border-transparent hover:text-indigo-600 flex items-center justify-center gap-1";
+            
+            adminTabAkun?.classList.remove('hidden');
+            adminTabRekap?.classList.add('hidden');
+            adminTabLokasi?.classList.add('hidden');
+        });
+
+        adminTabLokasiBtn?.addEventListener('click', () => {
+            adminTabLokasiBtn.className = "flex-1 py-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 flex items-center justify-center gap-1";
+            adminTabRekapBtn.className = "flex-1 py-3 font-semibold text-gray-500 border-b-2 border-transparent hover:text-indigo-600 flex items-center justify-center gap-1";
+            adminTabAkunBtn.className = "flex-1 py-3 font-semibold text-gray-500 border-b-2 border-transparent hover:text-indigo-600 flex items-center justify-center gap-1";
+            
+            adminTabLokasi?.classList.remove('hidden');
+            adminTabRekap?.classList.add('hidden');
+            adminTabAkun?.classList.add('hidden');
         });
 
         simpanAdminLocationBtn?.addEventListener('click', async () => {
@@ -1070,12 +1214,25 @@
                     type: jenisAbsen,
                     timestamp: Timestamp.fromDate(now),
                     latitude: currentUserCoords ? currentUserCoords.lat : null,
-                    longitude: currentUserCoords ? currentUserCoords.lng : null
+                    longitude: currentUserCoords ? currentUserCoords.lng : null,
+                    namaGuru: userProfile.nama || "Guru/Pegawai",
+                    jabatanGuru: userProfile.jabatan || "-",
+                    userEmail: auth.currentUser?.email || "",
+                    userId: userId
                 };
+                
                 if (!absensiCollectionRef) {
                     throw new Error("Koneksi database tidak ditemukan.");
                 }
-                await addDoc(absensiCollectionRef, absensiData);
+
+                // 1. Save to User Private Collection
+                const newDocRef = await addDoc(absensiCollectionRef, absensiData);
+
+                // 2. Sync to Public Collection for Admin Collective Reports with deterministic ID
+                if (publicAbsensiCollectionRef && userId) {
+                    const publicDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'all_absensi', `${userId}_${newDocRef.id}`);
+                    await setDoc(publicDocRef, absensiData, { merge: true });
+                }
 
                 const { fullDate, time } = formatDateTime(now);
                 const message = `Anda berhasil melakukan ${jenisAbsen === 'hadir' ? 'Absensi Hadir' : 'Absensi Pulang'}
@@ -1103,16 +1260,30 @@
             const q = query(absensiCollectionRef);
             onSnapshot(q, (snapshot) => {
                 allAbsensiRecords = [];
-                snapshot.forEach((doc) => {
-                    allAbsensiRecords.push({ id: doc.id, ...doc.data() });
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    allAbsensiRecords.push({ id: docSnap.id, ...data });
+
+                    // Otomatis Merekap / Migrasi Data Lama Guru ke Kolektif Admin
+                    if (publicAbsensiCollectionRef && userId) {
+                        const publicDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'all_absensi', `${userId}_${docSnap.id}`);
+                        setDoc(publicDocRef, {
+                            ...data,
+                            namaGuru: userProfile.nama || data.namaGuru || "Guru/Pegawai",
+                            jabatanGuru: userProfile.jabatan || data.jabatanGuru || "-",
+                            userEmail: auth.currentUser?.email || data.userEmail || "",
+                            userId: userId
+                        }, { merge: true }).catch(err => console.log("Public auto-sync note:", err.message));
+                    }
                 });
+
                 allAbsensiRecords.sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis());
                 populateMonthFilter(allAbsensiRecords);
                 filterAndRenderRiwayat();
             }, (error) => {
                 console.error("Error listening to history:", error);
                 if (riwayatList) {
-                    riwayatList.innerHTML = `<p class="text-red-600 text-center py-4 font-medium">Gagal memuat riwayat.</p>`;
+                    riwayatList.innerHTML = `<p class="text-red-600 text-center py-4 font-medium text-xs">Gagal memuat riwayat.</p>`;
                 }
             });
         }
@@ -1161,7 +1332,7 @@
         function renderRiwayat(records) {
             if (!riwayatList) return;
             if (records.length === 0) {
-                riwayatList.innerHTML = `<p class="text-gray-600 text-center py-4">Belum ada riwayat absensi untuk bulan ini.</p>`;
+                riwayatList.innerHTML = `<p class="text-gray-600 text-center py-4 text-xs">Belum ada riwayat absensi Anda untuk bulan ini.</p>`;
                 return;
             }
 
@@ -1171,16 +1342,17 @@
                 const isHadir = rec.type === 'hadir';
                 
                 return `
-                <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition duration-200 flex items-center justify-between">
+                <div class="bg-white border border-gray-200 rounded-lg p-3.5 shadow-sm hover:shadow-md transition duration-200 flex items-center justify-between">
                     <div>
-                        <span class="font-semibold text-lg ${isHadir ? 'text-green-600' : 'text-red-600'}">
+                        <span class="font-bold text-sm ${isHadir ? 'text-green-600' : 'text-red-600'} flex items-center gap-1">
+                            <ion-icon name="${isHadir ? 'log-in-outline' : 'log-out-outline'}"></ion-icon>
                             Absen ${isHadir ? 'Hadir' : 'Pulang'}
                         </span>
-                        <p class="text-sm text-gray-500">${fullDate}</p>
-                        <p class="text-sm text-gray-600 font-medium">${time}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">${fullDate}</p>
+                        <p class="text-xs text-gray-700 font-semibold">${time} WIB</p>
                     </div>
                     <button data-doc-id="${rec.id}" class="delete-absensi-btn text-gray-400 hover:text-red-600 p-2 rounded-full transition">
-                        <ion-icon name="trash-outline" class="text-2xl pointer-events-none"></ion-icon>
+                        <ion-icon name="trash-outline" class="text-xl pointer-events-none"></ion-icon>
                     </button>
                 </div>
                 `;
@@ -1200,6 +1372,13 @@
                     if (!userId || !appId) throw new Error("User atau App ID tidak ditemukan.");
                     const docRef = doc(db, `artifacts/${appId}/users/${userId}/absensi`, docId);
                     await deleteDoc(docRef);
+
+                    // Hapus juga dari rekap publik admin
+                    if (publicAbsensiCollectionRef) {
+                        const publicDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'all_absensi', `${userId}_${docId}`);
+                        await deleteDoc(publicDocRef).catch(err => console.log("Public delete sync note:", err));
+                    }
+
                     console.log("Dokumen berhasil dihapus.");
                 } catch (error) {
                     console.error("Gagal menghapus dokumen:", error);
@@ -1209,9 +1388,145 @@
             }
         });
 
+        function loadAdminAllAbsensi() {
+            if (!publicAbsensiCollectionRef) return;
+            const q = query(publicAbsensiCollectionRef);
+            
+            onSnapshot(q, (snapshot) => {
+                globalAllTeachersAbsensi = [];
+                snapshot.forEach((docSnap) => {
+                    globalAllTeachersAbsensi.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                globalAllTeachersAbsensi.sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis());
+                
+                populateAdminMonthFilter(globalAllTeachersAbsensi);
+                renderAdminRekapList();
+            }, (err) => {
+                console.error("Error fetching admin all absensi:", err);
+                if (adminRekapList) {
+                    adminRekapList.innerHTML = `<p class="text-xs text-red-600 text-center py-3">Gagal memuat rekap kolektif guru.</p>`;
+                }
+            });
+        }
+
+        function populateAdminMonthFilter(records) {
+            if (!adminMonthFilter) return;
+            const currentFilterValue = adminMonthFilter.value;
+            const months = new Set(records.map(rec => {
+                const d = rec.timestamp.toDate();
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            }));
+
+            adminMonthFilter.innerHTML = '<option value="all">Semua Bulan</option>';
+            const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            
+            const sortedMonths = Array.from(months).sort((a, b) => {
+                const [yearA, monthA] = a.split('-').map(Number);
+                const [yearB, monthB] = b.split('-').map(Number);
+                if (yearA !== yearB) return yearB - yearA;
+                return monthB - monthA;
+            });
+
+            sortedMonths.forEach(monthStr => {
+                const [year, month] = monthStr.split('-');
+                const option = document.createElement('option');
+                option.value = monthStr;
+                option.textContent = `${monthNames[parseInt(month) - 1]} ${year}`;
+                adminMonthFilter.appendChild(option);
+            });
+            adminMonthFilter.value = currentFilterValue;
+        }
+
+        function renderAdminRekapList() {
+            if (!adminRekapList) return;
+            const filterVal = adminMonthFilter ? adminMonthFilter.value : 'all';
+
+            let filtered = globalAllTeachersAbsensi;
+            if (filterVal !== 'all') {
+                filtered = globalAllTeachersAbsensi.filter(rec => {
+                    const d = rec.timestamp.toDate();
+                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === filterVal;
+                });
+            }
+
+            if (filtered.length === 0) {
+                adminRekapList.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">Belum ada data absensi guru pada periode ini.</p>`;
+                return;
+            }
+
+            adminRekapList.innerHTML = filtered.map(rec => {
+                const d = rec.timestamp.toDate();
+                const { fullDate, time } = formatDateTime(d);
+                const isHadir = rec.type === 'hadir';
+
+                return `
+                <div class="p-2.5 bg-gray-50 border border-gray-200 rounded-lg flex items-center justify-between text-xs">
+                    <div>
+                        <span class="font-bold text-gray-800">${rec.namaGuru || "Guru/Pegawai"}</span>
+                        <span class="text-[10px] text-gray-500 block">${rec.jabatanGuru || "-"} (${rec.userEmail || "No Email"})</span>
+                        <p class="text-[11px] text-gray-600 mt-0.5">${fullDate} - ${time} WIB</p>
+                    </div>
+                    <span class="px-2 py-1 rounded text-[10px] font-bold ${isHadir ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-red-100 text-red-800 border border-red-300'}">
+                        ${isHadir ? 'Hadir' : 'Pulang'}
+                    </span>
+                </div>
+                `;
+            }).join('');
+        }
+
+        adminMonthFilter?.addEventListener('change', renderAdminRekapList);
+
+        function loadAdminUserRoster() {
+            if (!publicUserRosterRef) return;
+            const q = query(publicUserRosterRef);
+
+            onSnapshot(q, (snapshot) => {
+                globalUserRosterList = [];
+                snapshot.forEach(docSnap => {
+                    globalUserRosterList.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                renderAdminUserRoster();
+            }, (err) => {
+                console.error("Error loading user roster:", err);
+                if (adminUserRosterList) {
+                    adminUserRosterList.innerHTML = `<p class="text-xs text-red-600 text-center py-3">Gagal memuat daftar akun PTK.</p>`;
+                }
+            });
+        }
+
+        function renderAdminUserRoster() {
+            if (!adminUserRosterList) return;
+
+            if (globalUserRosterList.length === 0) {
+                adminUserRosterList.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">Belum ada akun guru yang terdaftar.</p>`;
+                return;
+            }
+
+            adminUserRosterList.innerHTML = globalUserRosterList.map((usr, idx) => {
+                const dateStr = usr.registeredAt ? usr.registeredAt.toDate().toLocaleDateString('id-ID') : '-';
+                return `
+                <div class="p-3 bg-indigo-50/50 border border-indigo-100 rounded-xl space-y-1 text-xs">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-bold text-gray-800 text-xs">${idx + 1}. ${usr.nama || "Guru Belum Diisi"}</p>
+                            <p class="text-[11px] text-indigo-700 font-medium">${usr.jabatan || "PTK/Pegawai"}</p>
+                        </div>
+                        <span class="text-[9px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full font-mono">Tgl Reg: ${dateStr}</span>
+                    </div>
+                    <div class="pt-1 text-[11px] text-gray-600 flex justify-between items-center border-t border-indigo-100">
+                        <span><b>Email:</b> ${usr.email || "-"}</span>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // Export Individual User Excel
         document.getElementById('downloadExcelButton')?.addEventListener('click', () => {
             if (typeof XLSX === 'undefined') {
-                alert("Error: Library XLSX belum dimuat. Silakan coba lagi.");
+                alert("Error: Library XLSX belum dimuat.");
                 return;
             }
 
@@ -1223,37 +1538,27 @@
             if (filterValue !== 'all') {
                  recordsToExport = allAbsensiRecords.filter(rec => {
                     const d = rec.timestamp.toDate();
-                    const recMonthStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-                    return recMonthStr === filterValue;
+                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === filterValue;
                 });
             }
 
             if (recordsToExport.length === 0) {
-                alert("Tidak ada data absensi untuk bulan yang dipilih untuk diunduh.");
+                alert("Tidak ada data absensi untuk bulan yang dipilih.");
                 return;
             }
 
             const daysData = new Map();
-            
             recordsToExport.forEach(rec => {
                 const d = rec.timestamp.toDate();
                 const dateKey = getISODate(d);
                 
                 if (!daysData.has(dateKey)) {
                     const { day, date } = formatDateTime(d);
-                    daysData.set(dateKey, {
-                        Hari: day,
-                        Tanggal: date,
-                        hadirTimestamps: [],
-                        pulangTimestamps: []
-                    });
+                    daysData.set(dateKey, { Hari: day, Tanggal: date, hadirTimestamps: [], pulangTimestamps: [] });
                 }
                 
-                if (rec.type === 'hadir') {
-                    daysData.get(dateKey).hadirTimestamps.push(rec.timestamp.toMillis());
-                } else if (rec.type === 'pulang') {
-                    daysData.get(dateKey).pulangTimestamps.push(rec.timestamp.toMillis());
-                }
+                if (rec.type === 'hadir') daysData.get(dateKey).hadirTimestamps.push(rec.timestamp.toMillis());
+                else if (rec.type === 'pulang') daysData.get(dateKey).pulangTimestamps.push(rec.timestamp.toMillis());
             });
 
             const dataForSheet = [];
@@ -1262,7 +1567,6 @@
 
             for (const dateKey of sortedDateKeys) {
                 const dayData = daysData.get(dateKey);
-                
                 const hadirTs = dayData.hadirTimestamps.length > 0 ? Math.min(...dayData.hadirTimestamps) : null;
                 const pulangTs = dayData.pulangTimestamps.length > 0 ? Math.max(...dayData.pulangTimestamps) : null;
 
@@ -1286,7 +1590,6 @@
             }
 
             const wb = XLSX.utils.book_new();
-            
             const aoa = [
                 ["DAFTAR KEHADIRAN GURU DAN PEGAWAI"],
                 ["MIS TARBIYATUL ULUM TIRTOMOYO"],
@@ -1310,12 +1613,7 @@
             ], { origin: -1 });
 
             ws_final['!cols'] = [
-                { wch: 15 },
-                { wch: 12 },
-                { wch: 10 },
-                { wch: 10 },
-                { wch: 15 },
-                { wch: 20 }
+                { wch: 15 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 15 }, { wch: 20 }
             ];
 
             ws_final['!merges'] = [
@@ -1323,10 +1621,71 @@
                 { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } }
             ];
 
-            XLSX.utils.book_append_sheet(wb, ws_final, "Laporan Kehadiran");
+            XLSX.utils.book_append_sheet(wb, ws_final, "Laporan Kehadiran Saya");
+            XLSX.writeFile(wb, `Laporan-Kehadiran-${filterText.replace(/\s/g, '-')}-${filterValue}.xlsx`);
+        });
 
-            const fileName = `Laporan-Kehadiran-${filterText.replace(/\s/g, '-')}-${filterValue}.xlsx`;
-            XLSX.writeFile(wb, fileName);
+        // Admin Export Collective All Teachers Excel
+        adminDownloadAllExcelBtn?.addEventListener('click', () => {
+            if (typeof XLSX === 'undefined') {
+                alert("Error: Library XLSX belum dimuat.");
+                return;
+            }
+
+            const filterVal = adminMonthFilter ? adminMonthFilter.value : 'all';
+            const filterText = adminMonthFilter ? adminMonthFilter.options[adminMonthFilter.selectedIndex].text : 'Semua Bulan';
+
+            let recordsToExport = globalAllTeachersAbsensi;
+            if (filterVal !== 'all') {
+                recordsToExport = globalAllTeachersAbsensi.filter(rec => {
+                    const d = rec.timestamp.toDate();
+                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === filterVal;
+                });
+            }
+
+            if (recordsToExport.length === 0) {
+                alert("Tidak ada data absensi guru pada periode ini.");
+                return;
+            }
+
+            const dataForSheet = recordsToExport.map((rec, idx) => {
+                const d = rec.timestamp.toDate();
+                const { day, date, time } = formatDateTime(d);
+                return {
+                    "No": idx + 1,
+                    "Nama Guru": rec.namaGuru || "Guru/Pegawai",
+                    "Jabatan": rec.jabatanGuru || "-",
+                    "Email Akun": rec.userEmail || "-",
+                    "Jenis Absen": rec.type === 'hadir' ? 'Hadir' : 'Pulang',
+                    "Hari": day,
+                    "Tanggal": date,
+                    "Waktu": `${time} WIB`,
+                    "Lokasi Lat/Lng": rec.latitude ? `${rec.latitude}, ${rec.longitude}` : 'Bypass GPS'
+                };
+            });
+
+            const wb = XLSX.utils.book_new();
+            const aoaHeader = [
+                ["REKAPITULASI ABSENSI KOLEKTIF SELURUH GURU & PEGAWAI"],
+                ["MIS TARBIYATUL ULUM TIRTOMOYO"],
+                ["PERIODE", ":", filterText],
+                []
+            ];
+
+            const ws = XLSX.utils.aoa_to_sheet(aoaHeader);
+            XLSX.utils.sheet_add_json(ws, dataForSheet, { origin: "A5" });
+
+            ws['!cols'] = [
+                { wch: 5 }, { wch: 25 }, { wch: 18 }, { wch: 25 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 25 }
+            ];
+
+            ws['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 8 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 8 } }
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, "Rekap Semua Guru");
+            XLSX.writeFile(wb, `REKAP-SEMUA-GURU-${filterText.replace(/\s/g, '-')}.xlsx`);
         });
 
     </script>
